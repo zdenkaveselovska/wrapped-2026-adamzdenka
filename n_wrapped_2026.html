@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Náš Wrapped 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (editorial nadpisy) & Inter (čistý text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy: #14243e;
+      --navy-soft: #243b61;
+      --ink: #0f172a;
+      --cream: #fafaf7;
+      --border-navy: rgba(20, 36, 62, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: #eef1f5;
+      color: var(--ink);
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Hlavní rám příběhu */
+    #app-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      max-height: 920px;
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(20, 36, 62, 0.25);
+    }
+
+    @media (min-width: 500px) {
+      #app-frame {
+        height: 92dvh;
+        border-radius: 28px;
+        border: 1px solid rgba(20, 36, 62, 0.12);
+      }
+    }
+
+    /* Jednotlivé slidy */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 58px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.45s ease, background-color 0.6s ease;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Jemná animace pro prvky uvnitř aktivního slidu */
+    .slide.active .reveal {
+      animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .slide.active .delay-1 { animation-delay: 0.08s; }
+    .slide.active .delay-2 { animation-delay: 0.18s; }
+    .slide.active .delay-3 { animation-delay: 0.28s; }
+    .slide.active .delay-4 { animation-delay: 0.38s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Horní progress lišta */
+    .progress-bar-bg {
+      flex: 1;
+      height: 2.5px;
+      background: rgba(20, 36, 62, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--navy);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    /* Polaroid balíček */
+    #polaroid-stack {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      height: 365px;
+      margin: 0 auto;
+    }
+
+    .polaroid-card {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 14px 30px rgba(20, 36, 62, 0.14);
+      border: 1px solid rgba(20, 36, 62, 0.1);
+      display: flex;
+      flex-direction: column;
+      cursor: grab;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      touch-action: pan-y;
+    }
+
+    .polaroid-card:active {
+      cursor: grabbing;
+    }
+
+    /* Vinylová deska */
+    .vinyl {
+      width: 176px;
+      height: 176px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at center, #0f172a 0 38%, #1e293b 39% 40%, #0f172a 41% 58%, #1e293b 59% 60%, #0f172a 61% 78%, #14243e 79% 100%);
+      box-shadow: 0 18px 38px rgba(20, 36, 62, 0.28);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+    }
+
+    .vinyl-cover {
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vinyl-spindle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid rgba(20, 36, 62, 0.35);
+      z-index: 3;
+    }
+
+    .vinyl.spinning {
+      animation: spin 9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Hvězdičky na pozadí horoskopu */
+    .star-dot {
+      position: absolute;
+      border-radius: 999px;
+      background: #ffffff;
+      opacity: 0.45;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    /* Mysteriózní noční slide pro horoskop */
+    .slide-mystic {
+      background: radial-gradient(circle at 50% 25%, #1f355b 0%, #101d33 55%, #070d18 100%);
+      color: #f8fafc;
+    }
+
+    .mystic-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.18; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.35); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.12; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.3); }
+    }
+
+    /* Jemně padající srdíčka na pozadí 1. slidu */
+    #intro-hearts-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Konfety canvas */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Editační zásuvka */
+    #edit-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    #edit-drawer.open {
+      display: flex;
+    }
+
+    #edit-panel {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      background: #ffffff;
+      color: var(--ink);
+      overflow-y: auto;
+      padding: 24px 20px 40px;
+      box-shadow: -12px 0 40px rgba(20, 36, 62, 0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skryté audio pro přehrávání hudby -->
+  <audio id="bg-audio" loop preload="auto"></audio>
+
+  <div id="app-frame">
+    <!-- Konfety na posledním slidu -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Horní ovládací lišta -->
+    <div class="absolute top-0 left-0 right-0 z-30 px-4 pt-4 pb-2 flex flex-col gap-2.5 bg-gradient-to-b from-white/90 via-white/50 to-transparent pointer-events-none">
+      <div id="progress-container" class="flex gap-1 w-full pointer-events-auto"></div>
+      <div class="flex items-center justify-between pointer-events-auto">
+        <span class="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#14243e]/80">Wrapped 2026</span>
+        <div class="flex items-center gap-1.5">
+          <!-- Pause / Play -->
+          <button id="btn-pause" type="button" title="Pozastavit / Spustit"
+            class="w-8 h-8 rounded-full bg-white/90 border border-[#14243e]/15 flex items-center justify-center text-[#14243e] hover:bg-[#14243e] hover:text-white transition shadow-sm">
+            <svg id="icon-pause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="icon-play" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </button>
+          <!-- Upravit -->
+          <button id="btn-edit" type="button" title="Upravit Wrapped"
+            class="w-8 h-8 rounded-full bg-white/90 border border-[#14243e]/15 flex items-center justify-center text-[#14243e] hover:bg-[#14243e] hover:text-white transition shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dotykové zóny pro přepínání slidů -->
+    <div id="tap-left" class="absolute inset-y-16 left-0 w-1/4 z-10 cursor-pointer"></div>
+    <div id="tap-right" class="absolute inset-y-16 right-0 w-1/4 z-10 cursor-pointer"></div>
+
+    <!-- ======================= -->
+    <!-- SLIDE 1: Úvod           -->
+    <!-- ======================= -->
+    <section class="slide active text-center" data-index="0">
+      <canvas id="intro-hearts-canvas"></canvas>
+      <div class="reveal relative z-10">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#14243e]/60 font-semibold mb-4">Speciální edice</p>
+        <h1 class="font-serif-editorial text-5xl sm:text-6xl font-semibold text-[#14243e] leading-[1.05]">
+          Náš<br />Wrapped<br />2026
+        </h1>
+        <div class="w-12 h-[1px] bg-[#14243e]/30 mx-auto my-6"></div>
+        <p id="s1-names" class="text-sm uppercase tracking-[0.22em] text-[#14243e]/80 font-medium">Ty &amp; Já</p>
+      </div>
+      <div class="reveal delay-2 mt-12 text-[11px] uppercase tracking-[0.2em] text-[#14243e]/45 relative z-10">
+        Klepni vpravo pro start →
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 2: Naše data a čísla -->
+    <!-- ======================= -->
+    <section class="slide" data-index="1">
+      <div class="reveal max-w-sm mx-auto w-full">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#14243e]/60 font-semibold mb-2 text-center">V číslech</p>
+        <h2 class="font-serif-editorial text-4xl font-semibold text-[#14243e] text-center mb-7">Naše data a čísla</h2>
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl border border-[#14243e]/12 bg-[#fafaf7] flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm text-[#14243e]/80 font-medium">Náš první polibek</span>
+            <span class="font-serif-editorial text-xl font-semibold text-[#14243e]">6. 8. 2026</span>
+          </div>
+          <div class="p-4 rounded-2xl border border-[#14243e]/12 bg-[#fafaf7] flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm text-[#14243e]/80 font-medium">Oficiální začátek vztahu</span>
+            <span class="font-serif-editorial text-xl font-semibold text-[#14243e]">18. 8. 2026</span>
+          </div>
+          <div class="p-4 rounded-2xl border border-[#14243e]/12 bg-[#fafaf7] flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm text-[#14243e]/80 font-medium">Celkem dnů spolu</span>
+            <span id="s2-days-count" class="font-serif-editorial text-2xl font-semibold text-[#14243e]">135</span>
+          </div>
+          <div class="p-4 rounded-2xl border border-[#14243e]/12 bg-[#fafaf7] flex items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm text-[#14243e]/80 font-medium">Počet společných fotek</span>
+            <span id="s2-photos-count" class="font-serif-editorial text-2xl font-semibold text-[#14243e]">1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 3: Utracené peníze -->
+    <!-- ======================= -->
+    <section id="slide-money" class="slide text-center" data-index="2">
+      <div class="reveal max-w-sm mx-auto w-full">
+        <p class="text-[11px] uppercase tracking-[0.26em] opacity-70 font-semibold mb-3">Investice do lásky</p>
+        <h2 class="font-serif-editorial text-4xl font-semibold mb-6">Počet utracených peněz</h2>
+        <div class="my-4">
+          <span id="money-counter" class="font-serif-editorial text-6xl font-bold tracking-tight">0</span>
+          <span class="font-serif-editorial text-3xl font-semibold ml-1">Kč</span>
+        </div>
+        <p class="text-xs opacity-70 mt-4 tracking-wide">A pořád to roste… ∞</p>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 4: Polaroidy      -->
+    <!-- ======================= -->
+    <section class="slide" data-index="3">
+      <div class="reveal text-center mb-4">
+        <h2 class="font-serif-editorial text-3xl font-semibold text-[#14243e]">Vše, co jsme dělali</h2>
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#14243e]/55 mt-1">Swipuj pro další vzpomínku</p>
+      </div>
+      <div id="polaroid-stack" class="reveal delay-1"></div>
+      <div class="reveal delay-2 mt-5 flex items-center justify-center gap-4 relative z-20">
+        <button id="polaroid-prev" type="button" class="w-9 h-9 rounded-full border border-[#14243e]/20 bg-white flex items-center justify-center text-[#14243e] hover:bg-[#14243e] hover:text-white transition shadow-sm">←</button>
+        <span id="polaroid-counter" class="text-xs font-semibold tracking-widest text-[#14243e]/75">1 / 9</span>
+        <button id="polaroid-next" type="button" class="w-9 h-9 rounded-full border border-[#14243e]/20 bg-white flex items-center justify-center text-[#14243e] hover:bg-[#14243e] hover:text-white transition shadow-sm">→</button>
+      </div>
+      <div id="polaroid-reset-wrap" class="hidden text-center mt-2 relative z-20">
+        <button id="polaroid-reset" type="button" class="text-[11px] uppercase tracking-widest text-[#14243e]/60 underline hover:text-[#14243e]">Od začátku</button>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 5: Svícnový graf  -->
+    <!-- ======================= -->
+    <section class="slide" data-index="4">
+      <div class="reveal max-w-sm mx-auto w-full">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#14243e]/60 font-semibold mb-2 text-center">Měsíce 1–12</p>
+        <h2 class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#14243e] text-center mb-5">Jak vidím náš progres</h2>
+        <div class="p-3 rounded-2xl border border-[#14243e]/12 bg-[#fafaf7] shadow-sm">
+          <svg id="candlestick-svg" viewBox="0 0 360 220" class="w-full h-auto block"></svg>
+        </div>
+        <div class="flex items-center justify-center gap-5 mt-4 text-[11px] text-[#14243e]/65 font-medium">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#15803d]"></span> Růst</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#dc2626]"></span> Pokles</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 6: Náš soundtrack -->
+    <!-- ======================= -->
+    <section class="slide text-center" data-index="5">
+      <div class="reveal max-w-sm mx-auto w-full flex flex-col items-center">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#14243e]/60 font-semibold mb-2">Náš soundtrack</p>
+        <h2 class="font-serif-editorial text-4xl font-semibold text-[#14243e]">Porcelain</h2>
+        <p class="text-xs uppercase tracking-[0.2em] text-[#14243e]/55 mt-1 mb-6">Moby</p>
+
+        <div id="vinyl-disc" class="vinyl mb-6">
+          <div class="vinyl-cover">
+            <img id="album-cover-img" src="https://upload.wikimedia.org/wikipedia/en/6/63/Moby_-_Play.png" alt="Moby - Play" onerror="this.src='https://placehold.co/200x200/14243e/ffffff?text=Moby'" />
+          </div>
+          <div class="vinyl-spindle"></div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-[#14243e]/80 italic max-w-xs mb-5 leading-relaxed">
+          „Skladba, co mě vrací do momentu, kdy jsem se do tebe zamilovala #uwu“
+        </p>
+
+        <div class="w-full max-w-[260px] mb-4">
+          <div class="h-1.5 w-full rounded-full bg-[#14243e]/15 overflow-hidden">
+            <div id="song-progress" class="h-full w-0 bg-[#14243e] rounded-full transition-all duration-300"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-[#14243e]/60 font-medium mt-1.5">
+            <span id="song-time-current">0:00</span>
+            <span>4:01</span>
+          </div>
+        </div>
+
+        <button id="btn-song-toggle" type="button" class="relative z-20 px-6 py-2.5 rounded-full bg-[#14243e] text-white text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#243b61] transition shadow-md">
+          Přehrát
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 7: Důležité sdělení -->
+    <!-- ======================= -->
+    <section id="slide-zdenicka" class="slide text-center" data-index="6">
+      <!-- Pozadí pro Zdenička Premium -->
+      <img id="zdenicka-bg-img"
+           src="WhatsApp Image 2026-12-31 at 19.05.51.jpeg"
+           onerror="this.style.opacity='0'"
+           alt="Zdenička Premium"
+           class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-0 transition-opacity duration-500" />
+      <div class="absolute inset-0 bg-white/55 backdrop-blur-[2px] pointer-events-none z-0"></div>
+
+      <div class="reveal max-w-sm mx-auto w-full relative z-10">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#14243e]/80 font-semibold mb-3">✨ Důležité sdělení</p>
+        <h2 class="font-serif-editorial text-4xl font-semibold text-[#14243e]">Zdenička Premium</h2>
+        <div class="w-10 h-[1px] bg-[#14243e]/40 mx-auto my-5"></div>
+        <div class="reveal delay-1 p-6 rounded-2xl border border-white/60 bg-white/80 backdrop-blur-md shadow-md">
+          <p class="text-sm sm:text-base text-[#0f172a] leading-relaxed">
+            Tvoje předplatné Zdenička Premium se pro rok 2027 automaticky prodlužuje. Zahrnuje VIP péči o pleť a vlasy, all inclusive stravování, kvalitní spánek a kardio bez permanentky. Zrušit nelze.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- SLIDE 8: Závěrečný vzkaz -->
+    <!-- ======================= -->
+    <section class="slide text-center" data-index="7">
+      <div class="reveal max-w-sm mx-auto w-full">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#14243e]/60 font-semibold mb-3">Děkuji za rok 2026</p>
+        <h2 class="font-serif-editorial text-4xl sm:text-5xl font-semibold text-[#14243e] leading-tight">Navždy s tebou</h2>
+        <div class="w-10 h-[1px] bg-[#14243e]/30 mx-auto my-5"></div>
+        <p id="final-note" class="text-sm sm:text-base text-[#0f172a]/80 leading-relaxed mb-6">
+          Každý náš výlet, každá cesta vlakem i letadlem a každý obyčejný večer stály za to. Těším se na všechno, co spolu zažijeme v roce 2027.
+        </p>
+        <p class="font-serif-editorial text-2xl italic text-[#14243e]">
+          S láskou, Já
+        </p>
+      </div>
+
+      <div class="reveal delay-2 mt-10 relative z-20">
+        <button id="btn-replay" type="button"
+          class="px-7 py-3 rounded-full bg-[#14243e] text-white text-xs font-semibold uppercase tracking-[0.2em] hover:bg-[#243b61] transition shadow-lg">
+          Přehrát znovu
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Editační zásuvka (⚙️) -->
+  <div id="edit-drawer">
+    <div id="edit-panel">
+      <div class="flex items-center justify-between border-b border-[#14243e]/12 pb-4 mb-5">
+        <h3 class="font-serif-editorial text-2xl font-semibold text-[#14243e]">Upravit Wrapped</h3>
+        <button id="btn-edit-close" type="button" class="w-8 h-8 rounded-full border border-[#14243e]/20 flex items-center justify-center text-[#14243e] hover:bg-[#14243e] hover:text-white transition">✕</button>
+      </div>
+
+      <div class="space-y-5 text-sm">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Jména (úvod)</label>
+          <input id="inp-names" type="text" class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Počet společných fotek</label>
+          <input id="inp-photos" type="text" class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Hudba — odkaz na MP3</label>
+          <input id="inp-audio-url" type="text" placeholder="např. porcelain.mp3 nebo https://..." class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Obal alba na desce (URL nebo nahrání)</label>
+          <input id="inp-album-cover" type="text" placeholder="URL obrázku obalu alba..." class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e] mb-1.5" />
+          <input id="inp-album-file" type="file" accept="image/*" class="text-[11px] text-[#14243e]/70 w-full" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Pozadí pro Zdenička Premium (URL nebo nahrání)</label>
+          <input id="inp-zdenicka-bg" type="text" placeholder="WhatsApp Image 2026-12-31 at 19.05.51.jpeg" class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e] mb-1.5" />
+          <input id="inp-zdenicka-file" type="file" accept="image/*" class="text-[11px] text-[#14243e]/70 w-full" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-1">Závěrečný vzkaz</label>
+          <textarea id="inp-final-note" rows="3" class="w-full px-3 py-2 rounded-lg border border-[#14243e]/20 focus:outline-none focus:border-[#14243e]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-[#14243e]/70 font-semibold mb-2">Polaroid fotky (URL nebo nahrání)</label>
+          <div id="edit-polaroids" class="space-y-3"></div>
+        </div>
+
+        <div class="pt-3 flex gap-2">
+          <button id="btn-save-edit" type="button" class="flex-1 py-2.5 rounded-full bg-[#14243e] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#243b61] transition">
+            Uložit
+          </button>
+          <button id="btn-reset-edit" type="button" class="px-4 py-2.5 rounded-full border border-[#14243e]/25 text-[#14243e] text-xs font-semibold uppercase tracking-wider hover:bg-gray-50 transition">
+            Výchozí
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // Výchozí data a stav aplikace
+    // ==============================
+    const STORAGE_KEY = 'nas_wrapped_2026_v2';
+    const DEFAULT_DATA = {
+      names: 'Ty & Já',
+      photosCount: '1',
+      audioUrl: '',
+      albumCover: 'https://upload.wikimedia.org/wikipedia/en/6/63/Moby_-_Play.png',
+      zdenickaBg: 'WhatsApp Image 2026-12-31 at 19.05.51.jpeg',
+      finalNote: 'Každý náš výlet, každá cesta vlakem i letadlem a každý obyčejný večer stály za to. Těším se na všechno, co spolu zažijeme v roce 2027.',
+      milestones: [
+        { date: '6. 8.', title: 'Náš první polibek', desc: 'Okamžik, kdy se všechno změnilo.' },
+        { date: '18. 8.', title: 'Oficiální začátek', desc: 'Den, kdy jsme si řekli, že do toho jdeme spolu.' },
+        { date: 'Podzim', title: 'První společné cesty', desc: 'Dlouhé rozhovory, smích a spousta nových vzpomínek.' },
+        { date: 'Zima', title: 'Naše tradice', desc: 'Obyčejné večery, které jsou s tebou neobyčejné.' }
+      ],
+      polaroids: [
+        { title: 'Bratislava #1: Saunia', date: '27.2.-28.2.', img: 'https://placehold.co/400x460/14243e/ffffff?text=Bratislava+%231' },
+        { title: 'Bratislava #2: znovu spojení se', date: '6.8.-8.8.', img: 'https://placehold.co/400x460/1e3a5f/ffffff?text=Bratislava+%232' },
+        { title: 'Bratislava 3#: Pho Real jsme se dali dohromady', date: '18.8.-19.8.', img: 'https://placehold.co/400x460/243b61/ffffff?text=Bratislava+3%23' },
+        { title: 'Praha #1: Odyssea & Gym', date: '24.8.-27.8.', img: 'https://placehold.co/400x460/334155/ffffff?text=Praha+%231' },
+        { title: 'Praha #2: Výstava', date: '26.9.-28.9.', img: 'https://placehold.co/400x460/14243e/ffffff?text=Praha+%232' },
+        { title: 'Holandsko #1: Do třetice I made it', date: '24.10.-27.10.', img: 'https://placehold.co/400x460/1e3a5f/ffffff?text=Holandsko+%231' },
+        { title: 'Praha #3 & Karlovy Vary', date: '14.11.-16.11.', img: 'https://placehold.co/400x460/243b61/ffffff?text=Praha+%233+%26+KV' },
+        { title: 'Holandsko #2: Eindhoven & Haag', date: '27.11.-30.11.', img: 'https://placehold.co/400x460/334155/ffffff?text=Holandsko+%232' },
+        { title: 'Praha #4: Vánoce v Praze', date: '22.12.-24.12.', img: 'https://placehold.co/400x460/14243e/ffffff?text=Praha+%234' }
+      ]
+    };
+
+    // Svícnový graf (12 měsíců: 1–12)
+    const PROGRESS_CANDLES = [
+      { m: 1, o: 28, c: 34, l: 24, h: 38 },
+      { m: 2, o: 34, c: 36, l: 30, h: 41 },
+      { m: 3, o: 36, c: 38, l: 33, h: 43 },
+      { m: 4, o: 38, c: 16, l: 10, h: 42 }, // Duben výrazně horší
+      { m: 5, o: 18, c: 17, l: 12, h: 24 }, // Květen neutrální červený
+      { m: 6, o: 17, c: 20, l: 14, h: 26 }, // Červen malý zelený
+      { m: 7, o: 20, c: 46, l: 18, h: 52 }, // Červenec výrazně lepší
+      { m: 8, o: 46, c: 68, l: 42, h: 74 }, // Srpen výrazně lepší
+      { m: 9, o: 68, c: 75, l: 64, h: 80 }, // Září zelený
+      { m: 10, o: 75, c: 96, l: 71, h: 102 }, // Říjen výrazně lepší
+      { m: 11, o: 96, c: 118, l: 92, h: 124 }, // Listopad výrazně lepší
+      { m: 12, o: 118, c: 126, l: 112, h: 132 }
+    ];
+
+    let appData = loadData();
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    const SLIDE_DURATION = 7500;
+    let currentSlide = 0;
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let isPaused = false;
+    let polaroidIndex = 0;
+    let moneyAnimId = null;
+    let moneyAmount = 0;
+    let songTimer = null;
+    let songSeconds = 0;
+    const SONG_TOTAL = 241; // 4:01
+    let isSongPlaying = false;
+    let audioTried = false;
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nas_wrapped_2026_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+          // Preserve custom uploaded photos if present
+          if (Array.isArray(parsed.polaroids) && parsed.polaroids.length > 0) {
+            merged.polaroids = merged.polaroids.map((p, i) => {
+              const oldP = parsed.polaroids[i];
+              if (oldP && oldP.img && !oldP.img.includes('placehold.co')) {
+                return Object.assign({}, p, { img: oldP.img });
+              }
+              return p;
+            });
+          }
+          return merged;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    // ==============================
+    // Progress lišta a navigace
+    // ==============================
+    const progressContainer = document.getElementById('progress-container');
+    progressContainer.innerHTML = slides
+      .map(() => '<div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>')
+      .join('');
+    const progressFills = Array.from(progressContainer.querySelectorAll('.progress-bar-fill'));
+
+    function updateProgressBars() {
+      progressFills.forEach((fill, idx) => {
+        if (idx < currentSlide) fill.style.width = '100%';
+        else if (idx > currentSlide) fill.style.width = '0%';
+        else fill.style.width = Math.min(100, (elapsed / SLIDE_DURATION) * 100) + '%';
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+      if (index === currentSlide && elapsed > 0) return;
+
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      elapsed = 0;
+      updateProgressBars();
+      handleSlideEnter(currentSlide);
+    }
+
+    function tick(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+      const drawerOpen = document.getElementById('edit-drawer').classList.contains('open');
+      if (!isPaused && !drawerOpen && currentSlide < totalSlides - 1 && currentSlide !== 3) {
+        elapsed += dt;
+        if (elapsed >= SLIDE_DURATION) {
+          goToSlide(currentSlide + 1);
+        } else {
+          updateProgressBars();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function handleSlideEnter(idx) {
+      // Slide 3: Počet utracených peněz
+      if (idx === 2) startMoneyCounter();
+      else if (moneyAnimId) {
+        cancelAnimationFrame(moneyAnimId);
+        moneyAnimId = null;
+      }
+
+      // Slide 5: Svícnový graf
+      if (idx === 4) renderCandlesticks();
+
+      // Slide 6: Soundtrack
+      if (idx === 5 && !isSongPlaying) startSong();
+
+      // Slide 8: Konfety
+      if (idx === totalSlides - 1) launchConfetti();
+    }
+
+    // ==============================
+    // Polaroidy (Slide 4)
+    // ==============================
+    function renderPolaroids() {
+      const stack = document.getElementById('polaroid-stack');
+      const counter = document.getElementById('polaroid-counter');
+      const resetWrap = document.getElementById('polaroid-reset-wrap');
+      const total = appData.polaroids.length;
+
+      counter.textContent = `${Math.min(polaroidIndex + 1, total)} / ${total}`;
+      resetWrap.classList.toggle('hidden', polaroidIndex < total - 1);
+
+      stack.innerHTML = appData.polaroids.map((p, i) => {
+        const offset = i - polaroidIndex;
+        if (offset < -1 || offset > 3) return '';
+        const rotate = offset === 0 ? 0 : (i % 2 === 0 ? -3 : 3) * (offset > 0 ? 1 : -1);
+        const tx = offset < 0 ? -120 : offset * 4;
+        const ty = offset < 0 ? -20 : Math.abs(offset) * 5;
+        const scale = offset === 0 ? 1 : 1 - Math.abs(offset) * 0.04;
+        const opacity = offset < 0 ? 0 : 1 - offset * 0.15;
+        return `
+          <div class="polaroid-card" data-pol-idx="${i}" style="z-index:${20 - offset}; opacity:${opacity}; transform: translate(${tx}px, ${ty}px) scale(${scale}) rotate(${rotate}deg);">
+            <div class="flex-1 rounded-lg overflow-hidden bg-[#eef1f5]">
+              <img src="${p.img}" onerror="this.src='https://placehold.co/400x460/14243e/ffffff?text=Foto+${i + 1}'" alt="${p.title}" class="w-full h-full object-cover pointer-events-none" />
+            </div>
+            <div class="pt-3 text-center">
+              <p class="font-serif-editorial text-xl font-semibold text-[#14243e] leading-none">${p.title}</p>
+              <p class="text-[11px] uppercase tracking-[0.15em] text-[#14243e]/55 mt-1">${p.date}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('polaroid-next').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (polaroidIndex < appData.polaroids.length - 1) {
+        polaroidIndex++;
+        renderPolaroids();
+      }
+    });
+    document.getElementById('polaroid-prev').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (polaroidIndex > 0) {
+        polaroidIndex--;
+        renderPolaroids();
+      }
+    });
+    document.getElementById('polaroid-reset').addEventListener('click', (e) => {
+      e.stopPropagation();
+      polaroidIndex = 0;
+      renderPolaroids();
+    });
+
+    // Swipe ovládání pro polaroidy (dotyk i myš)
+    const polaroidStackEl = document.getElementById('polaroid-stack');
+    let polStartX = 0;
+    let polIsDragging = false;
+
+    polaroidStackEl.addEventListener('touchstart', (e) => {
+      polStartX = e.touches[0].clientX;
+      polIsDragging = true;
+    }, { passive: true });
+
+    polaroidStackEl.addEventListener('touchend', (e) => {
+      if (!polIsDragging) return;
+      polIsDragging = false;
+      const dx = e.changedTouches[0].clientX - polStartX;
+      if (dx < -45 && polaroidIndex < appData.polaroids.length - 1) {
+        polaroidIndex++;
+        renderPolaroids();
+      } else if (dx > 45 && polaroidIndex > 0) {
+        polaroidIndex--;
+        renderPolaroids();
+      }
+    }, { passive: true });
+
+    polaroidStackEl.addEventListener('mousedown', (e) => {
+      polStartX = e.clientX;
+      polIsDragging = true;
+    });
+
+    polaroidStackEl.addEventListener('mouseup', (e) => {
+      if (!polIsDragging) return;
+      polIsDragging = false;
+      const dx = e.clientX - polStartX;
+      if (dx < -45 && polaroidIndex < appData.polaroids.length - 1) {
+        polaroidIndex++;
+        renderPolaroids();
+      } else if (dx > 45 && polaroidIndex > 0) {
+        polaroidIndex--;
+        renderPolaroids();
+      }
+    });
+
+    polaroidStackEl.addEventListener('mouseleave', () => {
+      polIsDragging = false;
+    });
+
+    // ==============================
+    // Vykreslení veškerého obsahu
+    // ==============================
+    function renderAllContent() {
+      document.getElementById('s1-names').textContent = appData.names;
+      document.getElementById('s2-photos-count').textContent = appData.photosCount;
+      document.getElementById('final-note').textContent = appData.finalNote;
+      document.getElementById('album-cover-img').src = appData.albumCover || DEFAULT_DATA.albumCover;
+
+      const zdenickaBgEl = document.getElementById('zdenicka-bg-img');
+      if (zdenickaBgEl) {
+        zdenickaBgEl.style.opacity = '1';
+        zdenickaBgEl.src = appData.zdenickaBg || DEFAULT_DATA.zdenickaBg;
+      }
+
+      // Výpočet dnů od 18. 8. 2026
+      const start = new Date(2026, 7, 18);
+      const today = new Date();
+      const diffDays = Math.max(0, Math.floor((today - start) / (1000 * 60 * 60 * 24)));
+      document.getElementById('s2-days-count').textContent = String(diffDays);
+
+      renderPolaroids();
+      renderCandlesticks();
+      updateSongUI();
+    }
+
+    // ==============================
+    // Počet utracených peněz (Slide 3)
+    // ==============================
+    function startMoneyCounter() {
+      const counterEl = document.getElementById('money-counter');
+      const slideEl = document.getElementById('slide-money');
+      if (!counterEl || !slideEl) return;
+
+      moneyAmount = 0;
+      slideEl.style.color = '#0f172a';
+      if (moneyAnimId) cancelAnimationFrame(moneyAnimId);
+
+      function step() {
+        moneyAmount += 18 + Math.floor(moneyAmount * 0.002);
+        counterEl.textContent = moneyAmount.toLocaleString('cs-CZ');
+
+        // Plynulý přechod pozadí z bílé do dolarově zelené
+        const t = Math.min(1, moneyAmount / 12000);
+        const r = Math.round(255 + (133 - 255) * t);
+        const g = Math.round(255 + (187 - 255) * t);
+        const b = Math.round(255 + (101 - 255) * t);
+        slideEl.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+        moneyAnimId = requestAnimationFrame(step);
+      }
+
+      moneyAnimId = requestAnimationFrame(step);
+    }
+
+    // ==============================
+    // Svícnový graf (Slide 5)
+    // ==============================
+    // Svícnový graf (Slide 6)
+    // ==============================
+    function renderCandlesticks() {
+      const svg = document.getElementById('candlestick-svg');
+      if (!svg) return;
+      const w = 360;
+      const h = 220;
+      const padL = 20;
+      const padR = 12;
+      const padT = 14;
+      const padB = 26;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const minV = 0;
+      const maxV = 140;
+      const yScale = (v) => padT + chartH - ((v - minV) / (maxV - minV)) * chartH;
+      const step = chartW / PROGRESS_CANDLES.length;
+
+      let grid = '';
+      for (let v = 20; v <= 120; v += 25) {
+        const y = yScale(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(20,36,62,0.08)" stroke-dasharray="3 3" />`;
+      }
+
+      const candlesSvg = PROGRESS_CANDLES.map((d, i) => {
+        const cx = padL + step * i + step / 2;
+        const isUp = d.c >= d.o;
+        const color = isUp ? '#15803d' : '#dc2626';
+        const yHigh = yScale(d.h);
+        const yLow = yScale(d.l);
+        const yOpen = yScale(d.o);
+        const yClose = yScale(d.c);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(4, Math.abs(yClose - yOpen));
+        const bodyW = Math.max(10, step * 0.56);
+        const labelColor = d.m === 4 ? '#dc2626' : ([7, 8, 10, 11].includes(d.m) ? '#15803d' : '#14243e');
+        const fontWeight = [4, 7, 8, 10, 11].includes(d.m) ? '700' : '500';
+        return `
+          <line x1="${cx}" y1="${yHigh}" x2="${cx}" y2="${yLow}" stroke="${color}" stroke-width="1.8" stroke-linecap="round" />
+          <rect x="${cx - bodyW / 2}" y="${bodyTop}" width="${bodyW}" height="${bodyH}" rx="2" fill="${color}" />
+          <text x="${cx}" y="${h - 8}" text-anchor="middle" font-size="11" font-weight="${fontWeight}" fill="${labelColor}">${d.m}</text>
+        `;
+      }).join('');
+
+      svg.innerHTML = grid + candlesSvg;
+    }
+
+    // ==============================
+    // Audio přehrávač (Porcelain)
+    // ==============================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateSongUI() {
+      const disc = document.getElementById('vinyl-disc');
+      const btn = document.getElementById('btn-song-toggle');
+      const timeEl = document.getElementById('song-time-current');
+      const progEl = document.getElementById('song-progress');
+      if (disc) disc.classList.toggle('spinning', isSongPlaying);
+      if (btn) btn.textContent = isSongPlaying ? 'Pozastavit' : 'Přehrát';
+      if (timeEl) timeEl.textContent = formatTime(songSeconds);
+      if (progEl) progEl.style.width = `${Math.min(100, (songSeconds / SONG_TOTAL) * 100)}%`;
+    }
+
+    function startSong() {
+      const audio = document.getElementById('bg-audio');
+      if (audio && appData.audioUrl && audio.src !== appData.audioUrl) {
+        audio.src = appData.audioUrl;
+      }
+      if (audio && appData.audioUrl) {
+        audio.play().catch(() => {});
+      }
+      isSongPlaying = true;
+      if (songTimer) clearInterval(songTimer);
+      songTimer = setInterval(() => {
+        if (!isSongPlaying) return;
+        if (audio && appData.audioUrl && !audio.paused && !Number.isNaN(audio.currentTime)) {
+          songSeconds = Math.min(SONG_TOTAL, Math.floor(audio.currentTime));
+        } else {
+          songSeconds = (songSeconds + 1) % (SONG_TOTAL + 1);
+        }
+        updateSongUI();
+      }, 1000);
+      updateSongUI();
+    }
+
+    function pauseSong() {
+      const audio = document.getElementById('bg-audio');
+      if (audio) audio.pause();
+      isSongPlaying = false;
+      if (songTimer) {
+        clearInterval(songTimer);
+        songTimer = null;
+      }
+      updateSongUI();
+    }
+
+    function tryAutoStartAudio() {
+      if (audioTried && isSongPlaying) return;
+      audioTried = true;
+      startSong();
+    }
+
+    document.getElementById('btn-song-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isSongPlaying) pauseSong();
+      else startSong();
+    });
+
+    // ==============================
+    // Konfety (Slide 9) — růžová srdíčka
+    // ==============================
+    // Jemně padající srdíčka na pozadí 1. slidu
+    (function initIntroHearts() {
+      const frame = document.getElementById('app-frame');
+      const canvas = document.getElementById('intro-hearts-canvas');
+      if (!frame || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#f472b6', '#ec4899', '#fb7185', '#f9a8d4', '#fda4af'];
+      let hearts = [];
+
+      function resize() {
+        canvas.width = frame.clientWidth || 440;
+        canvas.height = frame.clientHeight || 800;
+      }
+
+      function createHeart(randomY) {
+        return {
+          x: Math.random() * canvas.width,
+          y: randomY ? Math.random() * canvas.height : -24,
+          size: 10 + Math.random() * 14,
+          vy: 0.45 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.4,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.015 + Math.random() * 0.02,
+          opacity: 0.2 + Math.random() * 0.35,
+          rot: (Math.random() - 0.5) * 0.4,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+
+      function drawHeart(c, size) {
+        const s = size / 2;
+        c.beginPath();
+        c.moveTo(0, s * 0.35);
+        c.bezierCurveTo(-s, -s * 0.5, -s * 1.4, s * 0.6, 0, s * 1.5);
+        c.bezierCurveTo(s * 1.4, s * 0.6, s, -s * 0.5, 0, s * 0.35);
+        c.closePath();
+        c.fill();
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      hearts = Array.from({ length: 28 }, () => createHeart(true));
+
+      function loop() {
+        if (currentSlide === 0) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hearts.forEach((h, i) => {
+            h.sway += h.swaySpeed;
+            h.x += h.vx + Math.sin(h.sway) * 0.35;
+            h.y += h.vy;
+            if (h.y > canvas.height + 24) hearts[i] = createHeart(false);
+            ctx.save();
+            ctx.globalAlpha = h.opacity;
+            ctx.translate(h.x, h.y);
+            ctx.rotate(h.rot);
+            ctx.fillStyle = h.color;
+            drawHeart(ctx, h.size);
+            ctx.restore();
+          });
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    function launchConfetti() {
+      const frame = document.getElementById('app-frame');
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = frame.clientWidth;
+      canvas.height = frame.clientHeight;
+      const colors = ['#f472b6', '#ec4899', '#fb7185', '#f9a8d4', '#fda4af'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -Math.random() * canvas.height * 0.9,
+        size: 16 + Math.random() * 14,
+        vy: 2.2 + Math.random() * 2.8,
+        vx: (Math.random() - 0.5) * 1.6,
+        rot: (Math.random() - 0.5) * 0.6,
+        vr: (Math.random() - 0.5) * 0.04,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function drawHeart(c, size) {
+        const s = size / 2;
+        c.beginPath();
+        c.moveTo(0, s * 0.35);
+        c.bezierCurveTo(-s, -s * 0.5, -s * 1.4, s * 0.6, 0, s * 1.5);
+        c.bezierCurveTo(s * 1.4, s * 0.6, s, -s * 0.5, 0, s * 0.35);
+        c.closePath();
+        c.fill();
+      }
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          drawHeart(ctx, p.size);
+          ctx.restore();
+        });
+        if (++frames < 320) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // ==============================
+    // Ovládání tlačítek
+    // ==============================
+    document.getElementById('tap-right').addEventListener('click', () => {
+      tryAutoStartAudio();
+      goToSlide(currentSlide + 1);
+    });
+    document.getElementById('tap-left').addEventListener('click', () => {
+      tryAutoStartAudio();
+      goToSlide(currentSlide - 1);
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', (e) => {
+      e.stopPropagation();
+      isPaused = !isPaused;
+      document.getElementById('icon-pause').classList.toggle('hidden', isPaused);
+      document.getElementById('icon-play').classList.toggle('hidden', !isPaused);
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', (e) => {
+      e.stopPropagation();
+      polaroidIndex = 0;
+      renderPolaroids();
+      goToSlide(0);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('edit-drawer').classList.contains('open')) return;
+      if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+      if (e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('btn-pause').click();
+      }
+    });
+
+    // ==============================
+    // Editovací menu
+    // ==============================
+    const editDrawer = document.getElementById('edit-drawer');
+    document.getElementById('btn-edit').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('inp-names').value = appData.names;
+      document.getElementById('inp-photos').value = appData.photosCount;
+      document.getElementById('inp-audio-url').value = appData.audioUrl || '';
+      document.getElementById('inp-album-cover').value = appData.albumCover || '';
+      document.getElementById('inp-zdenicka-bg').value = appData.zdenickaBg || '';
+      document.getElementById('inp-final-note').value = appData.finalNote;
+
+      const albumFileInp = document.getElementById('inp-album-file');
+      albumFileInp.value = '';
+      albumFileInp.onchange = (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          appData.albumCover = reader.result;
+          document.getElementById('inp-album-cover').value = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const zdenickaFileInp = document.getElementById('inp-zdenicka-file');
+      zdenickaFileInp.value = '';
+      zdenickaFileInp.onchange = (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          appData.zdenickaBg = reader.result;
+          document.getElementById('inp-zdenicka-bg').value = reader.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const polWrap = document.getElementById('edit-polaroids');
+      polWrap.innerHTML = appData.polaroids.map((p, i) => `
+        <div class="p-2.5 rounded-xl border border-[#14243e]/12 bg-[#fafaf7] space-y-1.5">
+          <div class="text-xs font-semibold text-[#14243e]">${i + 1}. ${p.title}</div>
+          <input data-pol-url="${i}" type="text" value="${p.img || ''}" placeholder="URL obrázku..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#14243e]/20 bg-white" />
+          <input data-pol-file="${i}" type="file" accept="image/*" class="text-[11px] text-[#14243e]/70 w-full" />
+        </div>
+      `).join('');
+
+      polWrap.querySelectorAll('[data-pol-file]').forEach((inp) => {
+        inp.addEventListener('change', (ev) => {
+          const idx = Number(ev.target.dataset.polFile);
+          const file = ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            appData.polaroids[idx].img = reader.result;
+            const urlInp = polWrap.querySelector(`[data-pol-url="${idx}"]`);
+            if (urlInp) urlInp.value = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      editDrawer.classList.add('open');
+    });
+
+    document.getElementById('btn-edit-close').addEventListener('click', () => editDrawer.classList.remove('open'));
+    editDrawer.addEventListener('click', (e) => {
+      if (e.target === editDrawer) editDrawer.classList.remove('open');
+    });
+
+    document.getElementById('btn-save-edit').addEventListener('click', () => {
+      appData.names = document.getElementById('inp-names').value.trim() || 'Ty & Já';
+      appData.photosCount = document.getElementById('inp-photos').value.trim() || '1';
+      appData.audioUrl = document.getElementById('inp-audio-url').value.trim();
+      appData.albumCover = document.getElementById('inp-album-cover').value.trim() || DEFAULT_DATA.albumCover;
+      appData.zdenickaBg = document.getElementById('inp-zdenicka-bg').value.trim() || DEFAULT_DATA.zdenickaBg;
+      appData.finalNote = document.getElementById('inp-final-note').value.trim();
+
+      document.querySelectorAll('[data-pol-url]').forEach((inp) => {
+        const idx = Number(inp.dataset.polUrl);
+        appData.polaroids[idx].img = inp.value.trim();
+      });
+
+      saveData();
+      renderAllContent();
+      editDrawer.classList.remove('open');
+    });
+
+    document.getElementById('btn-reset-edit').addEventListener('click', () => {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      localStorage.removeItem(STORAGE_KEY);
+      renderAllContent();
+      editDrawer.classList.remove('open');
+    });
+
+    // Start aplikace
+    renderAllContent();
+    updateProgressBars();
+    tryAutoStartAudio();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
